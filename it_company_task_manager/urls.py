@@ -5,7 +5,6 @@ from tasks.views import (
     MyTaskListView,
     TaskCreateView,
     TaskDeleteView,
-    TaskDeleteView,
     TaskListView,
     TaskUpdateView,
     index,
