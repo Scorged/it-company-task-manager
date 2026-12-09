@@ -13,7 +13,16 @@ class WorkerAdmin(UserAdmin):
     )
     list_display = UserAdmin.list_display + ("position",)
 
+@admin.register(TaskType)
+class TaskTypeAdmin(admin.ModelAdmin):
+    list_display = ("name",)
 
-admin.site.register(TaskType)
-admin.site.register(Task)
-admin.site.register(Position)
+
+@admin.register(Task)
+class TaskAdmin(admin.ModelAdmin):
+    list_display = ("name", "description", "deadline", "is_completed", "priority")
+
+
+@admin.register(Position)
+class PositionAdmin(admin.ModelAdmin):
+    list_display = ("name",)
