@@ -48,4 +48,3 @@ class Worker(AbstractUser):
         blank=True,
         related_name="workers",
     )
-
