@@ -24,9 +24,7 @@
                   <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Deadline</th>
                   <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Status</th>
                   <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Assignees</th>
-                  {% if user in task.assignees.all or user.is_staff %}
-                    <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Update</th>
-                  {% endif %}
+                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Update</th>
                   {% if user.is_staff %}
                     <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Delete</th>
                   {% endif %}
@@ -77,13 +75,13 @@
                     {% if user in task.assignees.all or user.is_staff %}
                       <td class="align-middle text-center">
                         <a href="{% url 'task-update' pk=task.id %}"
-                           class="text font-weight-bold text-xs btn btn-primary">Update</a>
+                           class="text font-weight-bold text-xs btn btn-primary btn-sm mb-0">Update</a>
                     {% endif %}
                   </td>
                   {% if user.is_staff %}
-                    <td class="alig-middle text-center">
+                    <td class="align-middle text-center">
                       <a href="{% url 'task-delete' pk=task.id %}"
-                         class="text font-weight-bold text-xs btn btn-danger">Delete</a>
+                         class="text font-weight-bold text-xs btn btn-danger btn-sm mb-0">Delete</a>
                   {% endif %}
                   </td>
                   </tr>
