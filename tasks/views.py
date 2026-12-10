@@ -1,17 +1,24 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.db.models.query import QuerySet
 from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views import generic
 
 from tasks.forms import (
     TaskForm,
+    WorkerCreationForm,
+    WorkerUpdateForm,
 )
 from tasks.models import Task, Worker
 
 
 def index(request):
     num_tasks = Task.objects.count()
-    return render(request, "index.html", context={"num_tasks": num_tasks})
+    num_workers = Worker.objects.count()
+    return render(request, "index.html", context={
+        "num_tasks": num_tasks,
+        "num_workers": num_workers,
+    })
 
 
 class TaskListView(LoginRequiredMixin, generic.ListView):
@@ -34,9 +41,7 @@ class TaskCreateView(LoginRequiredMixin, generic.CreateView):
     success_url = reverse_lazy("task-list")
 
 
-class TaskUpdateView(
-    LoginRequiredMixin, UserPassesTestMixin, generic.UpdateView
-    ):
+class TaskUpdateView(LoginRequiredMixin, UserPassesTestMixin, generic.UpdateView):
     model = Task
     form_class = TaskForm
     success_url = reverse_lazy("task-list")
@@ -60,12 +65,18 @@ class TaskDeleteView(LoginRequiredMixin, UserPassesTestMixin, generic.DeleteView
 class WorkerListView(LoginRequiredMixin, generic.ListView):
     model = Worker
     paginate_by = 5
-    ordering = ["position__name", "username"]
+
+    def get_queryset(self):
+        return (
+            Worker.objects.select_related("position")
+            .prefetch_related("assigned_tasks")
+            .order_by("position__name", "username")
+        )
 
 
 class WorkerCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.CreateView):
     model = Worker
-    fields = "__all__"
+    form_class = WorkerCreationForm
     success_url = reverse_lazy("worker-list")
 
     def test_func(self):
@@ -74,7 +85,7 @@ class WorkerCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.CreateVi
 
 class WorkerUpdateView(LoginRequiredMixin, UserPassesTestMixin, generic.UpdateView):
     model = Worker
-    fields = "__all__"
+    form_class = WorkerUpdateForm
     success_url = reverse_lazy("worker-list")
 
     def test_func(self):
