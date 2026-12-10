@@ -24,8 +24,12 @@
                   <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Deadline</th>
                   <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Status</th>
                   <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Assignees</th>
-                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Update</th>
-                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Delete</th>
+                  {% if user in task.assignees.all or user.is_staff %}
+                    <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Update</th>
+                  {% endif %}
+                  {% if user.is_staff %}
+                    <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Delete</th>
+                  {% endif %}
                 </tr>
               </thead>
               <tbody>
@@ -70,14 +74,18 @@
                         {% endfor %}
                       </p>
                     </td>
-                    <td class="align-middle text-center">
-                      <a href="{% url 'task-update' pk=task.id %}"
-                         class="text font-weight-bold text-xs btn btn-primary">Update</a>
-                    </td>
+                    {% if user in task.assignees.all or user.is_staff %}
+                      <td class="align-middle text-center">
+                        <a href="{% url 'task-update' pk=task.id %}"
+                           class="text font-weight-bold text-xs btn btn-primary">Update</a>
+                    {% endif %}
+                  </td>
+                  {% if user.is_staff %}
                     <td class="alig-middle text-center">
                       <a href="{% url 'task-delete' pk=task.id %}"
                          class="text font-weight-bold text-xs btn btn-danger">Delete</a>
-                    </td>
+                  {% endif %}
+                  </td>
                   </tr>
                 {% empty %}
                   <tr>
