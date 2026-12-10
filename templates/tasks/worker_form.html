@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load crispy_forms_filters %}
+{% block page_title %}
+  Workers / {% if object %}Update{% else %}Create{% endif %}
+{% endblock page_title %}
+{% block content %}
+  {% if user.is_staff %}
+  <h1>{{ object|yesno:"Update,Create" }} worker</h1>
+  <form action="" method="post" novalidate>
+    {% csrf_token %}
+    {{ form|crispy }}
+    <input type="submit" value="Submit" class="btn btn-primary">
+    <a href="{% url 'worker-list' %}" class="btn btn-secondary">Cancel</a>
+  </form>
+  {% endif %}
+{% endblock content %}
