@@ -7,6 +7,10 @@ from tasks.views import (
     TaskDeleteView,
     TaskListView,
     TaskUpdateView,
+    WorkerCreateView,
+    WorkerDeleteView,
+    WorkerListView,
+    WorkerUpdateView,
     index,
 )
 
@@ -19,4 +23,8 @@ urlpatterns = [
     path("task/<int:pk>/update/", TaskUpdateView.as_view(), name="task-update"),
     path("task/<int:pk>/delete/", TaskDeleteView.as_view(), name="task-delete"),
     path("task/create", TaskCreateView.as_view(), name="task-create"),
+    path("workers/", WorkerListView.as_view(), name="worker-list"),
+    path("workers/create/", WorkerCreateView.as_view(), name="worker-create"),
+    path("workers/<int:pk>/update/", WorkerUpdateView.as_view(), name="worker-update"),
+    path("workers/<int:pk>/delete/", WorkerDeleteView.as_view(), name="worker-delete"),
 ]

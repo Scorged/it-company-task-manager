@@ -34,15 +34,27 @@ class TaskCreateView(LoginRequiredMixin, generic.CreateView):
     success_url = reverse_lazy("task-list")
 
 
-class TaskUpdateView(LoginRequiredMixin, generic.UpdateView):
+class TaskUpdateView(
+    LoginRequiredMixin, UserPassesTestMixin, generic.UpdateView
+    ):
     model = Task
     form_class = TaskForm
     success_url = reverse_lazy("task-list")
 
+    def test_func(self):
+        task = self.get_object()
+        return (
+            task.assignees.filter(pk=self.request.user.pk).exists()
+            or self.request.user.is_staff
+        )
 
-class TaskDeleteView(LoginRequiredMixin, generic.DeleteView):
+
+class TaskDeleteView(LoginRequiredMixin, UserPassesTestMixin, generic.DeleteView):
     model = Task
     success_url = reverse_lazy("task-list")
+
+    def test_func(self):
+        return self.request.user.is_staff
 
 
 class WorkerListView(LoginRequiredMixin, generic.ListView):
