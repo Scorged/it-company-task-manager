@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Workers | IT Task Manager{% endblock %}
+{% block page_title %}Tasks{% endblock %}
+{% block content %}
+  <div class="row">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header pb-0">
+          <h6>
+            Worker table
+            {% if user.is_staff %}
+              <a href="{% url 'worker-create' %}"
+                 class="btn btn-primary link-to-page float-end">Create</a>
+            {% endif %}
+          </h6>
+        </div>
+        <div class="card-body px-0 pt-0 pb-2">
+          <div class="table-responsive p-0">
+            <table class="table align-items-center mb-0">
+              <thead>
+                <tr>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Name</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Position</th>
+                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Tasks</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for worker in worker_list %}
+                  <tr>
+                    <td>
+                      <div class="d-flex flex-column justify-content-center px-3">
+                        <h6 class="mb-0 text-sm">{{ worker.first_name }} {{ worker.last_name }}</h6>
+                        <p class="text-xs text-secondary mb-0">{{ worker.username }}</p>
+                        <p class="text-xs text-secondary mb-0">{{ task.description|truncatechars:60 }}</p>
+                      </div>
+                    </td>
+                    <td>
+                      <p class="text-xs font-weight-bold mb-0">{{ worker.position }}</p>
+                    </td>
+                    <td>
+                      <p class="text-xs mb-0">
+                        {% for worker in task.assignees.all %}
+                          {{ worker.username }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                          <span class="text-secondary">Not assigned</span>
+                        {% endfor %}
+                      </p>
+                    </td>
+                    {% if user.is_staff %}
+                      <td class="align-middle text-center">
+                        <a href="{% url 'worker-update' pk=worker.id %}"
+                           class="text font-weight-bold text-xs btn btn-primary">Update</a>
+                      </td>
+                      <td class="alig-middle text-center">
+                        <a href="{% url 'worker-delete' pk=worker.id %}"
+                           class="text font-weight-bold text-xs btn btn-danger">Delete</a>
+                      </td>
+                      </tr>
+                    {% endif %}
+                {% empty %}
+                  <tr>
+                    <td colspan="5" class="text-center text-secondary py-4">No tasks yet.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if is_paginated %}
+            <nav aria-label="Tasks pages" class="mt-3">
+              <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                  <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                  </li>
+                {% endif %}
+                <li class="page-item disabled">
+                  <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                  <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                  </li>
+                {% endif %}
+              </ul>
+            </nav>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
