@@ -21,7 +21,7 @@
                 <tr>
                   <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Name</th>
                   <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Position</th>
-                  <th class=" text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Tasks</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Tasks</th>
                   {% if user.is_staff %}
                     <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Update</th>
                     <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Delete</th>
@@ -33,7 +33,7 @@
                   <tr>
                     <td>
                       <div class="d-flex flex-column justify-content-center px-3">
-                        <h6 class="mb-0 text-sm">{{ worker.first_name }} {{ worker.last_name }}</h6>
+                        <h6 class="mb-0 text-sm"><a href="{% url 'worker-detail' pk=worker.id %}">{{ worker.first_name }} {{ worker.last_name }}</a></h6>
                         <p class="text-xs text-secondary mb-0">{{ worker.username }}</p>
                       </div>
                     </td>
@@ -42,7 +42,6 @@
                     </td>
                     <td>
                       <p class="text-xs mb-0">
-                        
                         {% for task in worker.assigned_tasks.all %}
                           {{ task.name }}{% if not forloop.last %}, {% endif %}
                         {% empty %}
