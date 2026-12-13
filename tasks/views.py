@@ -89,10 +89,13 @@ class WorkerCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.CreateVi
 class WorkerUpdateView(LoginRequiredMixin, UserPassesTestMixin, generic.UpdateView):
     model = Worker
     form_class = WorkerUpdateForm
-    success_url = reverse_lazy("worker-list")
+
+    def get_success_url(self):
+        return reverse_lazy("worker-detail", kwargs={"pk": self.object.pk})
 
     def test_func(self):
-        return self.request.user.is_staff
+        worker = self.get_object()
+        return self.request.user.is_staff or self.request.user.pk == worker.pk
 
 
 class WorkerDeleteView(LoginRequiredMixin, UserPassesTestMixin, generic.DeleteView):
