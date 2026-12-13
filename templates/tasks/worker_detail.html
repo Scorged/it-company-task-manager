@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ task.name }} | IT Task Manager{% endblock %}
+{% block page_title %}Workers / Detail{% endblock %}
+{% block content %}
+  <div class="card">
+    <div class="card-header">
+      <div class="d-flex align-items-center">
+        {% if worker.profile_image %}
+          <img src="{{ worker.profile_image.url }}"
+               alt="{{ worker.username }}"
+               class="avatar avatar-xxl rounded-circle">
+        {% else %}
+          <div class="avatar avatar-xxl rounded-circle bg-gradient-secondary d-flex align-items-center justify-content-center">
+            <i class="fas fa-user text-white"></i>
+          </div>
+        {% endif %}
+        <div class="d-flex flex-column justify-content-center px-3">
+          <h6 class="mb-0 text-lg"><a href="{% url 'worker-detail' pk=worker.id %}">{{ worker.first_name }} {{ worker.last_name }}</a></h6>
+          <p class="text-xl text-secondary mb-0">{{ worker.username }}</p>
+          <span class="badge bg-transparent border border-info text-info text-xs">{{ worker.position|default:"Not specified" }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body"></div>
+  <div class="mb-4">
+    {% if user in worker.assignees.all or user.is_staff %}
+      <a href="{% url 'worker-update' pk=worker.id %}"
+         class="btn btn-primary btn-sm">Update</a>
+    {% endif %}
+    {% if user.is_staff %}
+      <a href="{% url 'worker-delete' pk=worker.id %}"
+         class="btn btn-danger btn-sm">Delete</a>
+    {% endif %}
+    <a href="{% url 'worker-list' %}" class="btn btn-secondary btn-sm">Back to tasks</a>
+  </div>
+{% endblock content %}
