@@ -35,7 +35,7 @@
                   <tr>
                     <td>
                       <div class="d-flex flex-column justify-content-center px-3">
-                        <h6 class="mb-0 text-sm">{{ task.name }}</h6>
+                        <h6 class="mb-0 text-sm"><a href="{% url "task-detail" pk=task.id %}">{{ task.name }}</a></h6>
                         <p class="text-xs text-secondary mb-0">{{ task.description|truncatechars:60 }}</p>
                       </div>
                     </td>
