@@ -17,6 +17,7 @@ class WorkerCreationForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = Worker
         fields = UserCreationForm.Meta.fields + (
+            "profile_image",
             "first_name",
             "last_name",
             "email",
@@ -27,4 +28,4 @@ class WorkerCreationForm(UserCreationForm):
 class WorkerUpdateForm(forms.ModelForm):
     class Meta:
         model = Worker
-        fields = ("first_name", "last_name", "email", "position")
+        fields = ("profile_image", "first_name", "last_name", "email", "position")

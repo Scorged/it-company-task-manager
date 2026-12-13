@@ -1,5 +1,4 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.db.models.query import QuerySet
 from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.views import generic
@@ -110,3 +109,14 @@ class TaskDetailView(LoginRequiredMixin, generic.DetailView):
 
 class WorkerDetailView(LoginRequiredMixin, generic.DetailView):
     model = Worker
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        tasks = self.object.assigned_tasks.select_related("task_type").order_by(
+            "deadline"
+        )
+        context["tasks"] = tasks
+        context["total"] = tasks.count()
+        context["done"] = tasks.filter(is_completed=True).count()
+        context["in_progress"] = tasks.filter(is_completed=False).count()
+        return context
