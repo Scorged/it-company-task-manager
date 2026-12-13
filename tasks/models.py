@@ -44,6 +44,11 @@ class Position(models.Model):
 
 
 class Worker(AbstractUser):
+    profile_image = models.ImageField(
+        upload_to="profile_images/",
+        blank=True,
+        null=True,
+    )
     position = models.ForeignKey(
         Position,
         on_delete=models.SET_NULL,
