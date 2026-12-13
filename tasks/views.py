@@ -15,10 +15,14 @@ from tasks.models import Task, Worker
 def index(request):
     num_tasks = Task.objects.count()
     num_workers = Worker.objects.count()
-    return render(request, "index.html", context={
-        "num_tasks": num_tasks,
-        "num_workers": num_workers,
-    })
+    return render(
+        request,
+        "index.html",
+        context={
+            "num_tasks": num_tasks,
+            "num_workers": num_workers,
+        },
+    )
 
 
 class TaskListView(LoginRequiredMixin, generic.ListView):
@@ -98,3 +102,11 @@ class WorkerDeleteView(LoginRequiredMixin, UserPassesTestMixin, generic.DeleteVi
 
     def test_func(self):
         return self.request.user.is_staff
+
+
+class TaskDetailView(LoginRequiredMixin, generic.DetailView):
+    model = Task
+
+
+class WorkerDetailView(LoginRequiredMixin, generic.DetailView):
+    model = Worker
