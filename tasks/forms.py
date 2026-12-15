@@ -40,3 +40,13 @@ class TaskSearchForm(forms.Form):
             attrs={"placeholder": "Search by task name"}
         ),
     )
+
+class WorkerSearchForm(forms.Form):
+    name = forms.CharField(
+        required=False,
+        max_length=255,
+        label="",
+        widget=forms.TextInput(
+            attrs={"placeholder": "Search by worker name"}
+        ),
+    )

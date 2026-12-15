@@ -1,4 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views import generic
@@ -7,6 +8,7 @@ from tasks.forms import (
     TaskForm,
     TaskSearchForm,
     WorkerCreationForm,
+    WorkerSearchForm,
     WorkerUpdateForm,
 )
 from tasks.models import Task, Worker
@@ -31,8 +33,7 @@ class TaskListView(LoginRequiredMixin, generic.ListView):
 
     def get_queryset(self):
         queryset = (
-            Task.objects
-            .select_related("task_type")
+            Task.objects.select_related("task_type")
             .prefetch_related("assignees")
             .order_by("-id")
         )
@@ -48,7 +49,6 @@ class TaskListView(LoginRequiredMixin, generic.ListView):
             initial={"name": self.request.GET.get("name", "")}
         )
         return context
-    
 
 
 class MyTaskListView(LoginRequiredMixin, generic.ListView):
@@ -91,11 +91,26 @@ class WorkerListView(LoginRequiredMixin, generic.ListView):
     paginate_by = 5
 
     def get_queryset(self):
-        return (
+        queryset = (
             Worker.objects.select_related("position")
             .prefetch_related("assigned_tasks")
             .order_by("position__name", "username")
         )
+        form = WorkerSearchForm(self.request.GET)
+        if form.is_valid():
+            name = form.cleaned_data["name"]
+            return queryset.filter(
+                Q(username__icontains=name)
+                | Q(first_name__icontains=name)
+                | Q(last_name__icontains=name)
+            )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["search_field"] = WorkerSearchForm(
+            initial={"name": self.request.GET.get("name", "")}
+        )
+        return context
 
 
 class WorkerCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.CreateView):
