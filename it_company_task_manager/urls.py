@@ -9,6 +9,7 @@ from tasks.views import (
     TaskDeleteView,
     TaskDetailView,
     TaskListView,
+    TaskToggleCompletedView,
     TaskUpdateView,
     WorkerCreateView,
     WorkerDeleteView,
@@ -33,6 +34,7 @@ urlpatterns = [
     path("workers/<int:pk>/delete/", WorkerDeleteView.as_view(), name="worker-delete"),
     path("task/<int:pk>/", TaskDetailView.as_view(), name="task-detail"),
     path("worker/<int:pk>/", WorkerDetailView.as_view(), name="worker-detail"),
+    path("task/<int:pk>/toggle", TaskToggleCompletedView.as_view(), name="task-toggle"),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

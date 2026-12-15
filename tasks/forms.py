@@ -29,3 +29,14 @@ class WorkerUpdateForm(forms.ModelForm):
     class Meta:
         model = Worker
         fields = ("profile_image", "first_name", "last_name", "email", "position")
+
+
+class TaskSearchForm(forms.Form):
+    name = forms.CharField(
+        required=False,
+        max_length=255,
+        label="",
+        widget=forms.TextInput(
+            attrs={"placeholder": "Search by task name"}
+        ),
+    )

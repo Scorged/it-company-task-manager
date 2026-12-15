@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load crispy_forms_tags %}
+{% load crispy_forms_filters %}
 {% block title %}Tasks | IT Task Manager{% endblock %}
 {% block page_title %}Tasks{% endblock %}
 {% block content %}
@@ -12,6 +13,12 @@
             <a href="{% url 'task-create' %}"
                class="btn btn-primary link-to-page float-end">Create</a>
           </h6>
+          <div class="d-flex">
+            <form action="" method="get">
+              {{ search_field|crispy }}
+              <input type="submit" class="btn btn-primary" value="search">
+            </form>
+          </div>
         </div>
         <div class="card-body px-0 pt-0 pb-2">
           <div class="table-responsive p-0">

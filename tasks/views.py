@@ -1,10 +1,11 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views import generic
 
 from tasks.forms import (
     TaskForm,
+    TaskSearchForm,
     WorkerCreationForm,
     WorkerUpdateForm,
 )
@@ -27,7 +28,27 @@ def index(request):
 class TaskListView(LoginRequiredMixin, generic.ListView):
     model = Task
     paginate_by = 5
-    ordering = ["-id"]
+
+    def get_queryset(self):
+        queryset = (
+            Task.objects
+            .select_related("task_type")
+            .prefetch_related("assignees")
+            .order_by("-id")
+        )
+        form = TaskSearchForm(self.request.GET)
+        if form.is_valid():
+            name = form.cleaned_data["name"]
+            return queryset.filter(name__icontains=name)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["search_field"] = TaskSearchForm(
+            initial={"name": self.request.GET.get("name", "")}
+        )
+        return context
+    
 
 
 class MyTaskListView(LoginRequiredMixin, generic.ListView):
@@ -123,3 +144,18 @@ class WorkerDetailView(LoginRequiredMixin, generic.DetailView):
         context["done"] = tasks.filter(is_completed=True).count()
         context["in_progress"] = tasks.filter(is_completed=False).count()
         return context
+
+
+class TaskToggleCompletedView(LoginRequiredMixin, UserPassesTestMixin, generic.View):
+    def test_func(self):
+        task = get_object_or_404(Task, pk=self.kwargs["pk"])
+        return (
+            task.assignees.filter(pk=self.request.user.pk).exists()
+            or self.request.user.is_staff
+        )
+
+    def post(self, request, pk):
+        task = get_object_or_404(Task, pk=pk)
+        task.is_completed = not task.is_completed
+        task.save()
+        return redirect("task-detail", pk=pk)
