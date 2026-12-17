@@ -17,12 +17,18 @@ from tasks.models import Task, Worker
 def index(request):
     num_tasks = Task.objects.count()
     num_workers = Worker.objects.count()
+    num_completed = Task.objects.filter(is_completed=True).count()
+    num_in_progress = Task.objects.filter(is_completed=False).count()
+    latest_tasks = Task.objects.select_related("task_type").order_by("-id")[:5]
     return render(
         request,
         "index.html",
         context={
             "num_tasks": num_tasks,
             "num_workers": num_workers,
+            "num_completed": num_completed,
+            "num_in_progress": num_in_progress,
+            "latest_tasks": latest_tasks,
         },
     )
 
@@ -99,11 +105,13 @@ class WorkerListView(LoginRequiredMixin, generic.ListView):
         form = WorkerSearchForm(self.request.GET)
         if form.is_valid():
             name = form.cleaned_data["name"]
-            return queryset.filter(
-                Q(username__icontains=name)
-                | Q(first_name__icontains=name)
-                | Q(last_name__icontains=name)
-            )
+            for word in name.split():
+                queryset = queryset.filter(
+                    Q(username__icontains=word)
+                    | Q(first_name__icontains=word)
+                    | Q(last_name__icontains=word)
+                )
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
