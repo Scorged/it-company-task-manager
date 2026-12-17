@@ -11,14 +11,14 @@
           <h6>
             Tasks table
             <a href="{% url 'task-create' %}"
-               class="btn btn-primary link-to-page float-end">Create</a>
+               class="btn btn-primary link-to-page float-end border-radius-lg">Create</a>
           </h6>
-          <div class="d-flex">
-            <form action="" method="get">
-              {{ search_field|crispy }}
-              <input type="submit" class="btn btn-primary" value="search">
-            </form>
-          </div>
+          <form action="" method="get" class="d-flex align-items-center">
+            {{ search_field|crispy }}
+            <input type="Submit"
+                   class="btn btn-primary ms-2 border-radius-lg"
+                   value="Search">
+          </form>
         </div>
         <div class="card-body px-0 pt-0 pb-2">
           <div class="table-responsive p-0">
