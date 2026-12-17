@@ -1,6 +1,8 @@
+from datetime import date
+
 from django.test import TestCase
 
-from tasks.models import Position, TaskType, Worker
+from tasks.models import Position, Task, TaskType, Worker
 
 
 class ModelTests(TestCase):
@@ -33,3 +35,17 @@ class ModelTests(TestCase):
     def test_tasktype_str(self):
         tasktype = TaskType.objects.create(name="tasktype")
         self.assertEqual(str(tasktype), "tasktype")
+
+    def test_task_str(self):
+        task_type = TaskType.objects.create(name="test_task_type")
+        priority_high = Task.Priority.HIGH
+        task = Task.objects.create(
+            name="test_name",
+            description="test_description",
+            deadline=date(2026, 12, 17),
+            task_type=task_type,
+            priority=priority_high
+        )
+        self.assertEqual(str(task_type), "test_task_type")
+        self.assertEqual(str(task), "test_name")
+        self.assertFalse(task.is_completed)
