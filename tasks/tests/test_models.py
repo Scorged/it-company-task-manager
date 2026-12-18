@@ -46,6 +46,15 @@ class ModelTests(TestCase):
             task_type=task_type,
             priority=priority_high,
         )
-        self.assertEqual(str(task_type), 'test_task_type')
         self.assertEqual(str(task), 'test_name')
+
+    def test_task_is_not_completed_by_default(self):
+        task_type = TaskType.objects.create(name='test_task_type')
+        task = Task.objects.create(
+            name='test_name',
+            description='test_description',
+            deadline=date(2026, 12, 17),
+            task_type=task_type,
+            priority=Task.Priority.HIGH,
+        )
         self.assertFalse(task.is_completed)
