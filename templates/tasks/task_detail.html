@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ task.name }} | IT Task Manager{% endblock %}
+{% block page_title %}Tasks / Detail{% endblock %}
+{% block content %}
+  <div class="row">
+    <div class="col-lg-8 mb-4">
+      <div class="card h-100">
+        <div class="card-header pb-0">
+          <h5 class="mb-0">{{ task.name }}</h5>
+        </div>
+        <div class="card-body">
+          <h6 class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Description</h6>
+          <p class="text-sm">{{ task.description|linebreaksbr }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card mb-4">
+        <div class="card-header pb-0">
+          <h6 class="mb-0">Details</h6>
+        </div>
+        <div class="card-body">
+          <p class="text-sm mb-2">
+            <span class="text-secondary">Type:</span>
+            <strong>{{ task.task_type.name }}</strong>
+          </p>
+          <p class="text-sm mb-2">
+            <span class="text-secondary">Priority:</span>
+            {% if task.priority == "urgent" %}
+              <span class="badge badge-sm bg-gradient-danger">{{ task.get_priority_display }}</span>
+            {% elif task.priority == "high" %}
+              <span class="badge badge-sm bg-gradient-warning">{{ task.get_priority_display }}</span>
+            {% elif task.priority == "medium" %}
+              <span class="badge badge-sm bg-gradient-info">{{ task.get_priority_display }}</span>
+            {% else %}
+              <span class="badge badge-sm bg-gradient-secondary">{{ task.get_priority_display }}</span>
+            {% endif %}
+          </p>
+          <p class="text-sm mb-2">
+            <span class="text-secondary">Deadline:</span>
+            <strong>{{ task.deadline|date:"d.m.Y" }}</strong>
+          </p>
+          <p class="text-sm mb-0">
+            <span class="text-secondary">Status:</span>
+            {% if task.is_completed %}
+              <span class="badge badge-sm bg-gradient-success">Done</span>
+            {% else %}
+              <span class="badge badge-sm bg-gradient-secondary">In progress</span>
+            {% endif %}
+          </p>
+        </div>
+      </div>
+      <div class="card mb-4">
+        <div class="card-header pb-0">
+          <h6 class="mb-0">Assignees</h6>
+        </div>
+        <div class="card-body">
+          {% for worker in task.assignees.all %}
+            <p class="text-sm mb-2">
+              <strong>{% if worker.first_name or worker.last_name %}{{ worker.first_name }} {{ worker.last_name }}{% else %}{{ worker.username }}{% endif %}</strong>
+              <br>
+              <span class="text-xs text-secondary">{{ worker.position|default:"Not specified" }}</span>
+            </p>
+          {% empty %}
+            <p class="text-sm text-secondary mb-0">Not assigned</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mb-4">
+    {% if user in task.assignees.all or user.is_staff %}
+      <form method="post"
+            action="{% url 'task-toggle' pk=task.id %}"
+            class="d-inline">
+        {% csrf_token %}
+        {% if task.is_completed %}
+          <button type="submit" class="btn btn-danger btn-sm">Reopen</button>
+        {% else %}
+          <button type="submit" class="btn btn-primary btn-sm">Mark as done</button>
+        {% endif %}
+      </form>
+      <a href="{% url 'task-update' pk=task.id %}"
+         class="btn btn-primary btn-sm">Update</a>
+    {% endif %}
+    {% if user.is_staff %}
+      <a href="{% url 'task-delete' pk=task.id %}"
+         class="btn btn-danger btn-sm">Delete</a>
+    {% endif %}
+    <a href="{% url 'task-list' %}" class="btn btn-secondary btn-sm">Back to tasks</a>
+  </div>
+{% endblock content %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}{{ worker.username }} | IT Task Manager{% endblock %}
+{% block page_title %}Workers / Detail{% endblock %}
+{% block content %}
+  <div class="card">
+    <div class="card-header">
+      <div class="d-flex align-items-center">
+        {% if worker.profile_image %}
+          <img src="{{ worker.profile_image.url }}"
+               alt="{{ worker.username }}"
+               class="avatar avatar-xxl rounded-circle">
+        {% else %}
+          <div class="avatar avatar-xxl rounded-circle bg-gradient-secondary d-flex align-items-center justify-content-center">
+            <i class="fas fa-user text-white fa-3x"></i>
+          </div>
+        {% endif %}
+        <div class="d-flex flex-column justify-content-center px-3">
+          <h5 class="mb-0">
+            {% if worker.first_name or worker.last_name %}
+              {{ worker.first_name }} {{ worker.last_name }}
+            {% else %}
+              {{ worker.username }}
+            {% endif %}
+          </h5>
+          <p class="text-sm text-secondary mb-1">{{ worker.username }}</p>
+          <div class="d-flex align-items-center flex-wrap">
+            <span class="badge bg-transparent border border-info text-info text-xs me-2">
+              {{ worker.position|default:"Not specified" }}
+            </span>
+            {% if worker.email %}
+              <span class="badge bg-gray-200 text-secondary text-xs">{{ worker.email }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row g-3 mt-4">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <p class="text-sm text-secondary mb-0">Total tasks</p>
+          <h4 class="font-weight-bolder mb-0">{{ total }}</h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <p class="text-sm text-secondary mb-0">Done</p>
+          <h4 class="font-weight-bolder mb-0">{{ done }}</h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <p class="text-sm text-secondary mb-0">In progress</p>
+          <h4 class="font-weight-bolder mb-0">{{ in_progress }}</h4>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header pb-0">
+          <h6>Assigned tasks</h6>
+        </div>
+        <div class="card-body px-0 pt-0 pb-2">
+          <div class="table-responsive p-0">
+            <table class="table align-items-center mb-0">
+              <thead>
+                <tr>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Task</th>
+                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Priority</th>
+                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Deadline</th>
+                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Status</th>
+                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Update</th>
+                  {% if user.is_staff %}
+                    <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Delete</th>
+                  {% endif %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for task in tasks %}
+                  <tr>
+                    <td>
+                      <div class="d-flex flex-column justify-content-center px-3">
+                        <h6 class="mb-0 text-sm">
+                          <a href="{% url 'task-detail' pk=task.id %}">{{ task.name }}</a>
+                        </h6>
+                        <p class="text-xs text-secondary mb-0">{{ task.task_type.name }}</p>
+                      </div>
+                    </td>
+                    <td class="align-middle text-center text-sm">
+                      {% if task.priority == "urgent" %}
+                        <span class="badge badge-sm bg-gradient-danger">{{ task.get_priority_display }}</span>
+                      {% elif task.priority == "high" %}
+                        <span class="badge badge-sm bg-gradient-warning">{{ task.get_priority_display }}</span>
+                      {% elif task.priority == "medium" %}
+                        <span class="badge badge-sm bg-gradient-info">{{ task.get_priority_display }}</span>
+                      {% else %}
+                        <span class="badge badge-sm bg-gradient-secondary">{{ task.get_priority_display }}</span>
+                      {% endif %}
+                    </td>
+                    <td class="align-middle text-center">
+                      <span class="text-secondary text-xs font-weight-bold">{{ task.deadline|date:"d.m.Y" }}</span>
+                    </td>
+                    <td class="align-middle text-center text-sm">
+                      {% if task.is_completed %}
+                        <span class="badge badge-sm bg-gradient-success">Done</span>
+                      {% else %}
+                        <span class="badge badge-sm bg-gradient-secondary">In progress</span>
+                      {% endif %}
+                    </td>
+                    {% if user.is_staff or user in task.assignees.all %}
+                      <td class="align-middle text-center">
+                        <a href="{% url 'task-update' pk=task.id %}"
+                           class="text font-weight-bold text-xs btn btn-primary btn-sm mb-0">Update</a>
+                      </td>
+                    {% endif %}
+                    {% if user.is_staff %}
+                      <td class="align-middle text-center">
+                        <a href="{% url 'task-delete' pk=task.id %}"
+                           class="text font-weight-bold text-xs btn btn-danger btn-sm mb-0">Delete</a>
+                      </td>
+                    {% endif %}
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="6" class="text-center text-secondary py-4">No tasks assigned.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mb-4">
+    {% if user.is_staff or request.user.id == worker.id %}
+      <a href="{% url 'worker-update' pk=worker.id %}"
+         class="btn btn-primary btn-sm">Edit profile</a>
+    {% endif %}
+    <a href="{% url 'worker-list' %}" class="btn btn-secondary btn-sm">Back to workers</a>
+  </div>
+{% endblock content %}

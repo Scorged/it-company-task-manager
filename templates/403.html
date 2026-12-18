@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block page_title %}
+  Access denied
+{% endblock page_title %}
+{% block content %}
+  <div class="card">
+    <div class="card-header">
+      <h3>You don't have permission to do this</h3>
+    </div>
+    <div class="card-body">
+      <p>Only staff members can do this. Please contact an administrator if you think this is a mistake.</p>
+      <a href="{{ request.META.HTTP_REFERER|default:'/' }}"
+         class="btn btn-secondary">Return</a>
+    </div>
+  </div>
+{% endblock content %}
