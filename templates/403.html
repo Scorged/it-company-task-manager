@@ -9,7 +9,8 @@
     </div>
     <div class="card-body">
       <p>Only staff members can do this. Please contact an administrator if you think this is a mistake.</p>
-      <a href="{{ request.META.HTTP_REFERER|default:'/' }}" class="btn btn-secondary">Return</a>
+      <a href="{{ request.META.HTTP_REFERER|default:'/' }}"
+         class="btn btn-secondary">Return</a>
     </div>
   </div>
 {% endblock content %}
