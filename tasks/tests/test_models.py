@@ -1,5 +1,6 @@
 from datetime import date
 
+from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 
 from tasks.models import Position, Task, TaskType, Worker
@@ -58,3 +59,17 @@ class ModelTests(TestCase):
             priority=Task.Priority.HIGH,
         )
         self.assertFalse(task.is_completed)
+
+    def test_task_type_cannot_be_deleted_when_used(self):
+        task_type = TaskType.objects.create(name='Bug')
+
+        Task.objects.create(
+            name='Fix dashboard',
+            description='Fix dashboard layout',
+            deadline=date(2026, 12, 17),
+            task_type=task_type,
+            priority=Task.Priority.HIGH,
+        )
+
+        with self.assertRaises(ProtectedError):
+            task_type.delete()
