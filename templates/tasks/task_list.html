@@ -83,15 +83,13 @@
                       <td class="align-middle text-center">
                         <a href="{% url 'task-update' pk=task.id %}"
                            class="text font-weight-bold text-xs btn btn-primary btn-sm mb-0">Update</a>
+                      </td>
                     {% endif %}
-                  </td>
-                  {% if user.is_staff %}
-                    <td class="align-middle text-center">
-                      <a href="{% url 'task-delete' pk=task.id %}"
-                         class="text font-weight-bold text-xs btn btn-danger btn-sm mb-0">Delete</a>
-                  {% endif %}
-                  </td>
-                  </tr>
+                    {% if user.is_staff %}
+                      <td class="align-middle text-center">
+                        <a href="{% url 'task-delete' pk=task.id %}"
+                           class="text font-weight-bold text-xs btn btn-danger btn-sm mb-0">Delete</a>
+                    {% endif %}
                 {% empty %}
                   <tr>
                     <td colspan="8" class="text-center text-secondary py-4">No tasks yet.</td>
@@ -105,7 +103,7 @@
               <ul class="pagination justify-content-center mb-0">
                 {% if page_obj.has_previous %}
                   <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                    <a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">Previous</a>
                   </li>
                 {% endif %}
                 <li class="page-item disabled">
@@ -113,7 +111,7 @@
                 </li>
                 {% if page_obj.has_next %}
                   <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                    <a class="page-link" href="{% querystring page=page_obj.next_page_number %}">Next</a>
                   </li>
                 {% endif %}
               </ul>
