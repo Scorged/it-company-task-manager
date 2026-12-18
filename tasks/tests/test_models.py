@@ -44,7 +44,7 @@ class ModelTests(TestCase):
             description="test_description",
             deadline=date(2026, 12, 17),
             task_type=task_type,
-            priority=priority_high
+            priority=priority_high,
         )
         self.assertEqual(str(task_type), "test_task_type")
         self.assertEqual(str(task), "test_name")

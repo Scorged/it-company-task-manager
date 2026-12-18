@@ -1,13 +1,14 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views import generic
 
 from tasks.forms import (
     TaskForm,
     TaskSearchForm,
     WorkerCreationForm,
+    WorkerProfileForm,
     WorkerSearchForm,
     WorkerUpdateForm,
 )
@@ -132,10 +133,14 @@ class WorkerCreateView(LoginRequiredMixin, UserPassesTestMixin, generic.CreateVi
 
 class WorkerUpdateView(LoginRequiredMixin, UserPassesTestMixin, generic.UpdateView):
     model = Worker
-    form_class = WorkerUpdateForm
+
+    def get_form_class(self):
+        if self.request.user.is_staff:
+            return WorkerUpdateForm
+        return WorkerProfileForm
 
     def get_success_url(self):
-        return reverse_lazy("worker-detail", kwargs={"pk": self.object.pk})
+        return reverse("worker-detail", kwargs={"pk": self.object.pk})
 
     def test_func(self):
         worker = self.get_object()

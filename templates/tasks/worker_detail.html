@@ -142,7 +142,7 @@
     </div>
   </div>
   <div class="mb-4">
-    {% if request.user.id == worker.id %}
+    {% if user.is_staff or request.user.id == worker.id %}
       <a href="{% url 'worker-update' pk=worker.id %}"
          class="btn btn-primary btn-sm">Edit profile</a>
     {% endif %}
