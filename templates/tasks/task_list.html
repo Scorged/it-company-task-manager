@@ -89,7 +89,9 @@
                       <td class="align-middle text-center">
                         <a href="{% url 'task-delete' pk=task.id %}"
                            class="text font-weight-bold text-xs btn btn-danger btn-sm mb-0">Delete</a>
+                      </td>
                     {% endif %}
+                  </tr>
                 {% empty %}
                   <tr>
                     <td colspan="8" class="text-center text-secondary py-4">No tasks yet.</td>
