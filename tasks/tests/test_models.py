@@ -73,3 +73,13 @@ class ModelTests(TestCase):
 
         with self.assertRaises(ProtectedError):
             task_type.delete()
+
+    def test_worker_set_null(self):
+        position = Position.objects.create(name='developer')
+        worker = Worker.objects.create_user(
+            username='user_test',
+            position=position
+        )
+        position.delete()
+        worker.refresh_from_db()
+        self.assertIsNone(worker.position)
