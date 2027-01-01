@@ -89,7 +89,10 @@ class SearchTests(TestCase):
             last_name="Willow",
         )
         self.client.force_login(first_worker)
-        response = self.client.get(reverse("worker-list"), {"name": "alex smith"})
+        response = self.client.get(
+            reverse("worker-list"),
+            {"name": "alex smith"}
+        )
         results = response.context["worker_list"]
         self.assertIn(first_worker, results)
         self.assertNotIn(second_worker, results)
@@ -236,6 +239,10 @@ class TaskUpdateTests(TestCase):
             data,
         )
         task.refresh_from_db()
+        self.assertRedirects(
+            response,
+            reverse("task-list")
+        )
         self.assertEqual(task.name, "Update dashboard")
 
 
@@ -288,7 +295,9 @@ class TaskDeleteTests(TestCase):
         )
 
         self.client.force_login(admin)
-        response = self.client.post(reverse("task-delete", kwargs={"pk": task.pk}))
+        response = self.client.post(
+            reverse("task-delete", kwargs={"pk": task.pk}),
+        )
         self.assertFalse(Task.objects.filter(pk=task.pk).exists())
         self.assertRedirects(response, reverse("task-list"))
 
@@ -320,3 +329,53 @@ class PaginationTests(TestCase):
         )
         self.assertEqual(len(first_page.context["task_list"]), 5)
         self.assertEqual(len(second_page.context["task_list"]), 1)
+
+
+class WorkerUpdateTests(TestCase):
+    def test_update_worker(self):
+        worker = Worker.objects.create_user(
+            username="test",
+            first_name="test_first",
+        )
+        self.client.force_login(worker)
+        data = {"first_name": "Alexander"}
+        response = self.client.post(
+            reverse("worker-update", kwargs={"pk": worker.pk}),
+            data,
+        )
+        worker.refresh_from_db()
+        self.assertRedirects(
+            response,
+            reverse("worker-detail", kwargs={"pk": worker.pk}),
+        )
+        self.assertEqual(worker.first_name, "Alexander")
+
+
+class WorkerCreateTests(TestCase):
+    def test_create_worker(self):
+        admin = Worker.objects.create_superuser(
+            username="test",
+            password="test_password",
+            email="test_email",
+            first_name="test_first",
+            last_name="test_last",
+        )
+
+        data = {
+            "username": "Alexman1",
+            "password1": "123qweQWE",
+            "password2": "123qweQWE",
+            "first_name": "Alexander",
+            "last_name": "Borsch",
+        }
+        self.client.force_login(admin)
+        response = self.client.post(
+            reverse("worker-create"),
+            data,
+        )
+        created_worker = Worker.objects.get(username="Alexman1")
+        self.assertEqual(created_worker.first_name, "Alexander")
+        self.assertEqual(created_worker.last_name, "Borsch")
+        self.assertRedirects(
+            response,
+            reverse("worker-list"))
