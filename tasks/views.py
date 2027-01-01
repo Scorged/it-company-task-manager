@@ -20,16 +20,16 @@ def index(request):
     num_workers = Worker.objects.count()
     num_completed = Task.objects.filter(is_completed=True).count()
     num_in_progress = Task.objects.filter(is_completed=False).count()
-    latest_tasks = Task.objects.select_related('task_type').order_by('-id')[:5]
+    latest_tasks = Task.objects.select_related("task_type").order_by("-id")[:5]
     return render(
         request,
-        'index.html',
+        "index.html",
         context={
-            'num_tasks': num_tasks,
-            'num_workers': num_workers,
-            'num_completed': num_completed,
-            'num_in_progress': num_in_progress,
-            'latest_tasks': latest_tasks,
+            "num_tasks": num_tasks,
+            "num_workers": num_workers,
+            "num_completed": num_completed,
+            "num_in_progress": num_in_progress,
+            "latest_tasks": latest_tasks,
         },
     )
 
@@ -40,20 +40,20 @@ class TaskListView(LoginRequiredMixin, generic.ListView):
 
     def get_queryset(self):
         queryset = (
-            Task.objects.select_related('task_type')
-            .prefetch_related('assignees')
-            .order_by('-id')
+            Task.objects.select_related("task_type")
+            .prefetch_related("assignees")
+            .order_by("-id")
         )
         form = TaskSearchForm(self.request.GET)
         if form.is_valid():
-            name = form.cleaned_data['name']
+            name = form.cleaned_data["name"]
             return queryset.filter(name__icontains=name)
         return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['search_field'] = TaskSearchForm(
-            initial={'name': self.request.GET.get('name', '')}
+        context["search_field"] = TaskSearchForm(
+            initial={"name": self.request.GET.get("name", "")}
         )
         return context
 
@@ -63,13 +63,13 @@ class MyTaskListView(LoginRequiredMixin, generic.ListView):
     paginate_by = 5
 
     def get_queryset(self):
-        return Task.objects.filter(assignees=self.request.user).order_by('-id')
+        return Task.objects.filter(assignees=self.request.user).order_by("-id")
 
 
 class TaskCreateView(LoginRequiredMixin, generic.CreateView):
     model = Task
     form_class = TaskForm
-    success_url = reverse_lazy('task-list')
+    success_url = reverse_lazy("task-list")
 
 
 class TaskUpdateView (
@@ -79,7 +79,7 @@ class TaskUpdateView (
 ):
     model = Task
     form_class = TaskForm
-    success_url = reverse_lazy('task-list')
+    success_url = reverse_lazy("task-list")
 
     def test_func(self):
         task = self.get_object()
@@ -95,7 +95,7 @@ class TaskDeleteView(
     generic.DeleteView,
 ):
     model = Task
-    success_url = reverse_lazy('task-list')
+    success_url = reverse_lazy("task-list")
 
     def test_func(self):
         return self.request.user.is_staff
@@ -107,13 +107,13 @@ class WorkerListView(LoginRequiredMixin, generic.ListView):
 
     def get_queryset(self):
         queryset = (
-            Worker.objects.select_related('position')
-            .prefetch_related('assigned_tasks')
-            .order_by('position__name', 'username')
+            Worker.objects.select_related("position")
+            .prefetch_related("assigned_tasks")
+            .order_by("position__name", "username")
         )
         form = WorkerSearchForm(self.request.GET)
         if form.is_valid():
-            name = form.cleaned_data['name']
+            name = form.cleaned_data["name"]
             for word in name.split():
                 queryset = queryset.filter(
                     Q(username__icontains=word)
@@ -124,8 +124,8 @@ class WorkerListView(LoginRequiredMixin, generic.ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['search_field'] = WorkerSearchForm(
-            initial={'name': self.request.GET.get('name', '')}
+        context["search_field"] = WorkerSearchForm(
+            initial={"name": self.request.GET.get("name", "")}
         )
         return context
 
@@ -137,7 +137,7 @@ class WorkerCreateView(
 ):
     model = Worker
     form_class = WorkerCreationForm
-    success_url = reverse_lazy('worker-list')
+    success_url = reverse_lazy("worker-list")
 
     def test_func(self):
         return self.request.user.is_staff
@@ -156,7 +156,7 @@ class WorkerUpdateView(
         return WorkerProfileForm
 
     def get_success_url(self):
-        return reverse('worker-detail', kwargs={'pk': self.object.pk})
+        return reverse("worker-detail", kwargs={"pk": self.object.pk})
 
     def test_func(self):
         worker = self.get_object()
@@ -169,7 +169,7 @@ class WorkerDeleteView(
     generic.DeleteView,
 ):
     model = Worker
-    success_url = reverse_lazy('worker-list')
+    success_url = reverse_lazy("worker-list")
 
     def test_func(self):
         return self.request.user.is_staff
@@ -186,13 +186,13 @@ class WorkerDetailView(LoginRequiredMixin, generic.DetailView):
         context = super().get_context_data(**kwargs)
         tasks = (
             self.object.assigned_tasks
-            .select_related('task_type')
-            .order_by('deadline')
+            .select_related("task_type")
+            .order_by("deadline")
         )
-        context['tasks'] = tasks
-        context['total'] = tasks.count()
-        context['done'] = tasks.filter(is_completed=True).count()
-        context['in_progress'] = tasks.filter(is_completed=False).count()
+        context["tasks"] = tasks
+        context["total"] = tasks.count()
+        context["done"] = tasks.filter(is_completed=True).count()
+        context["in_progress"] = tasks.filter(is_completed=False).count()
         return context
 
 
@@ -202,7 +202,7 @@ class TaskToggleCompletedView(
     generic.View,
 ):
     def test_func(self):
-        task = get_object_or_404(Task, pk=self.kwargs['pk'])
+        task = get_object_or_404(Task, pk=self.kwargs["pk"])
         return (
             task.assignees.filter(pk=self.request.user.pk).exists()
             or self.request.user.is_staff
@@ -212,4 +212,4 @@ class TaskToggleCompletedView(
         task = get_object_or_404(Task, pk=pk)
         task.is_completed = not task.is_completed
         task.save()
-        return redirect('task-detail', pk=pk)
+        return redirect("task-detail", pk=pk)
