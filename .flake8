@@ -1,0 +1,8 @@
+[flake8]
+inline-quotes = double
+exclude =
+    .git,
+    .venv,
+    venv,
+    __pycache__,
+    */migrations/*

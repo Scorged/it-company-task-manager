@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}IT Task Manager{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+  <div class="container py-5">
+    <h1>IT Company Task Manager</h1>
+  </div>
+  <div class="row g-4 mt-3">
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md me-3">
+              <i class="fas fa-tasks text-white fa-lg"></i>
+            </div>
+            <div>
+              <p class="text-sm text-secondary mb-0">Total tasks</p>
+              <h4 class="font-weight-bolder mb-0">{{ num_tasks }}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="icon icon-shape bg-gradient-success shadow text-center border-radius-md me-3">
+              <i class="fas fa-check text-white fa-lg"></i>
+            </div>
+            <div>
+              <p class="text-sm text-secondary mb-0">Completed</p>
+              <h4 class="font-weight-bolder mb-0">{{ num_completed }}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="icon icon-shape bg-gradient-warning shadow text-center border-radius-md me-3">
+              <i class="fas fa-clock text-white fa-lg"></i>
+            </div>
+            <div>
+              <p class="text-sm text-secondary mb-0">In progress</p>
+              <h4 class="font-weight-bolder mb-0">{{ num_in_progress }}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="icon icon-shape bg-gradient-info shadow text-center border-radius-md me-3">
+              <i class="fas fa-users text-white fa-lg"></i>
+            </div>
+            <div>
+              <p class="text-sm text-secondary mb-0">Workers</p>
+              <h4 class="font-weight-bolder mb-0">{{ num_workers }}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header pb-0">
+          <h6>
+            Latest tasks
+            <a href="{% url 'task-list' %}" class="btn btn-primary btn-sm float-end">View all</a>
+          </h6>
+        </div>
+        <div class="card-body px-0 pt-0 pb-2">
+          <div class="table-responsive p-0">
+            <table class="table align-items-center mb-0">
+              <thead>
+                <tr>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Task</th>
+                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Priority</th>
+                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Deadline</th>
+                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for task in latest_tasks %}
+                  <tr>
+                    <td>
+                      <div class="d-flex flex-column justify-content-center px-3">
+                        <h6 class="mb-0 text-sm">
+                          <a href="{% url 'task-detail' pk=task.id %}">{{ task.name }}</a>
+                        </h6>
+                        <p class="text-xs text-secondary mb-0">{{ task.task_type.name }}</p>
+                      </div>
+                    </td>
+                    <td class="align-middle text-center text-sm">
+                      {% if task.priority == "urgent" %}
+                        <span class="badge badge-sm bg-gradient-danger">{{ task.get_priority_display }}</span>
+                      {% elif task.priority == "high" %}
+                        <span class="badge badge-sm bg-gradient-warning">{{ task.get_priority_display }}</span>
+                      {% elif task.priority == "medium" %}
+                        <span class="badge badge-sm bg-gradient-info">{{ task.get_priority_display }}</span>
+                      {% else %}
+                        <span class="badge badge-sm bg-gradient-secondary">{{ task.get_priority_display }}</span>
+                      {% endif %}
+                    </td>
+                    <td class="align-middle text-center">
+                      <span class="text-secondary text-xs font-weight-bold">{{ task.deadline|date:"d.m.Y" }}</span>
+                    </td>
+                    <td class="align-middle text-center text-sm">
+                      {% if task.is_completed %}
+                        <span class="badge badge-sm bg-gradient-success">Done</span>
+                      {% else %}
+                        <span class="badge badge-sm bg-gradient-secondary">In progress</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="4" class="text-center text-secondary py-4">No tasks yet.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}

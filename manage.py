@@ -6,7 +6,10 @@ from django.core.management import execute_from_command_line
 
 
 def main():
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "it_company_task_manager.settings")
+    os.environ.setdefault(
+        "DJANGO_SETTINGS_MODULE",
+        "it_company_task_manager.settings",
+    )
     execute_from_command_line(sys.argv)
 
 
