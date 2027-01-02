@@ -4,6 +4,7 @@
 ![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap_5-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 
 A Django web application for managing tasks and workers in an IT company. Team members create tasks, assign them to one or more workers, set a type, priority and deadline, and track progress. Access is controlled by roles: administrators (staff) manage workers and delete tasks, regular workers manage their own tasks and profile.
 
