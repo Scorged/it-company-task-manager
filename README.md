@@ -71,14 +71,19 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
-### 3. Install dependencies and apply migrations
+### 3. Create a `.env` file
+
+Before starting the application, create a local `.env` file.
+See `.env.example` for the expected environment variables.
+
+### 4. Install dependencies and apply migrations
 
 ```bash
 python -m pip install -r requirements.txt
 python manage.py migrate
 ```
 
-### 4. Create an administrator
+### 5. Create an administrator
 
 All pages require sign-in, so create the first user:
 
@@ -86,7 +91,7 @@ All pages require sign-in, so create the first user:
 python manage.py createsuperuser
 ```
 
-### 5. Start the application
+### 6. Start the application
 
 ```bash
 python manage.py runserver
