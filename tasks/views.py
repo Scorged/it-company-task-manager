@@ -63,7 +63,20 @@ class MyTaskListView(LoginRequiredMixin, generic.ListView):
     paginate_by = 5
 
     def get_queryset(self):
-        return Task.objects.filter(assignees=self.request.user).order_by("-id")
+        queryset = Task.objects.filter(
+            assignees=self.request.user
+        ).order_by("-id")
+        form = TaskSearchForm(self.request.GET)
+        if form.is_valid():
+            return queryset.filter(name__icontains=form.cleaned_data["name"])
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["search_field"] = TaskSearchForm(
+            initial={"name": self.request.GET.get("name", "")}
+        )
+        return context
 
 
 class TaskCreateView(LoginRequiredMixin, generic.CreateView):
