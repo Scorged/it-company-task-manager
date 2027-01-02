@@ -54,7 +54,13 @@ pip install -r requirements.txt
 py manage.py migrate
 ```
 
-### 5. Run the server
+### 5. Create an administrator
+
+```powershell
+py manage.py createsuperuser
+```
+
+### 6. Run the server
 
 ```powershell
 py manage.py runserver
