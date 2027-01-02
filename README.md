@@ -185,3 +185,12 @@ The main models are `Task`, `TaskType`, `Worker` and `Position`.
 - Integrating a ready-made HTML template into Django templates
 - Writing tests for models and views
 - Git workflow: feature branch, meaningful commits, pull request
+
+## About Me
+
+This is my first Django project created as part of my web development learning journey.
+
+**Nazarii Baziv**
+
+- GitHub: [@Scorged](https://github.com/Scorged)
+- Email: [bazivnazara@gmail.com](mailto:bazivnazara@gmail.com)
